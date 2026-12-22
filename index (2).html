@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GeoGebra Interaktif: SPLDV Metode Eliminasi</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono untuk notasi matematika -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <!-- GeoGebra Deploy API (Opsional jika pengguna memuat Applet ID/URL eksternal) -->
+    <script src="https://www.geogebra.org/apps/deployggb.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        ggb: {
+                            blue: '#6666FF',
+                            dark: '#1E1B4B',
+                            indigo: '#4F46E5',
+                            teal: '#0D9488',
+                            amber: '#D97706'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Kustomisasi Range Slider agar menyerupai slider GeoGebra */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #E2E8F0;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            margin-top: -5px;
+            background-color: #4F46E5;
+            height: 16px;
+            width: 16px;
+            border-radius: 50%;
+            border: 2px solid #FFFFFF;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            background-color: #4338CA;
+        }
+        .eq2-slider::-webkit-slider-thumb {
+            background-color: #E11D48 !important;
+        }
+        .eq2-slider::-webkit-slider-thumb:hover {
+            background-color: #BE123C !important;
+        }
+        /* Pola latar belakang grid matematika halus */
+        .math-grid-bg {
+            background-size: 32px 32px;
+            background-image: 
+                linear-gradient(to right, rgba(99, 102, 241, 0.06) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(99, 102, 241, 0.06) 1px, transparent 1px);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- Notifikasi Toast Pengganti alert() -->
+    <div id="toast-notification" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 text-white px-5 py-3.5 rounded-2xl shadow-xl flex items-center gap-3 border border-slate-700">
+            <span class="flex h-6 w-6 items-center justify-center rounded-full bg-indigo-500 text-xs font-bold">✓</span>
+            <p id="toast-message" class="text-sm font-medium">Persamaan berhasil dimuat ke kanvas!</p>
+        </div>
+    </div>
+
+    <!-- Navbar -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <!-- Ikon Logo GeoGebra-style -->
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-600 flex items-center justify-center text-white shadow-sm">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <circle cx="12" cy="5" r="2.2" fill="currentColor"/>
+                        <circle cx="19" cy="11" r="2.2" fill="currentColor"/>
+                        <circle cx="16" cy="19" r="2.2" fill="currentColor"/>
+                        <circle cx="8" cy="19" r="2.2" fill="currentColor"/>
+                        <circle cx="5" cy="11" r="2.2" fill="currentColor"/>
+                        <ellipse cx="12" cy="13" rx="7" ry="6" stroke-dasharray="2 2"/>
+                    </svg>
+                </div>
+                <div>
+                    <span class="font-bold text-slate-900 tracking-tight text-lg">GeoMath<span class="text-indigo-600">Lab</span></span>
+                    <span class="hidden sm:inline-block ml-2 text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">SPLDV Interaktif</span>
+                </div>
+            </div>
+
+            <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
+                <a href="#konsep" class="hover:text-indigo-600 transition-colors">Konsep Dasar</a>
+                <a href="#simulasi" class="hover:text-indigo-600 transition-colors font-semibold text-indigo-600">Kanvas GeoGebra</a>
+                <a href="#game-spldv" class="hover:text-indigo-600 transition-colors font-semibold text-emerald-600">Mode Game</a>
+                <a href="#panduan" class="hover:text-indigo-600 transition-colors">Cara Bermain</a>
+                <a href="#tantangan" class="hover:text-indigo-600 transition-colors">Latihan Soal</a>
+            </nav>
+
+            <a href="#game-spldv" class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow-sm transition-all">
+                <span>Mainkan Game</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </a>
+        </div>
+    </header>
+
+    <!-- 1. HERO SECTION -->
+    <section class="relative overflow-hidden bg-gradient-to-b from-indigo-50/80 via-white to-slate-50 math-grid-bg pt-12 pb-16 sm:pt-20 sm:pb-24 border-b border-slate-200/70">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-indigo-200 shadow-sm text-indigo-700 text-xs sm:text-sm font-semibold mb-6">
+                <span class="w-2 h-2 rounded-full bg-indigo-600 animate-pulse"></span>
+                Media Pembelajaran Matematika Interaktif • Kelas VIII & X
+            </div>
+            
+            <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-slate-900 tracking-tight leading-tight mb-6">
+                Taklukkan SPLDV Metode Eliminasi Secara <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-blue-600">Visual & Interaktif!</span>
+            </h1>
+            
+            <p class="max-w-2xl mx-auto text-base sm:text-lg text-slate-600 leading-relaxed mb-9">
+                Bosan menghafal langkah-langkah aljabar yang membingungkan? Lihat langsung bagaimana dua garis lurus bertemu di satu titik potong dan buktikan hasil eliminasi Anda secara <em>real-time</em> di GeoGebra.
+            </p>
+            
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                <a href="#simulasi" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-base shadow-lg shadow-indigo-600/25 hover:shadow-indigo-600/40 transition-all transform hover:-translate-y-0.5">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"/></svg>
+                    Mulai Eksplorasi Grafik
+                </a>
+                <a href="#tantangan" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-2xl bg-white hover:bg-slate-50 text-slate-800 font-bold text-base border border-slate-300 shadow-sm transition-all">
+                    <svg class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+                    Coba Latihan Soal
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section id="konsep" class="max-w-4xl mx-auto px-4 py-12 text-center">
+        <h2 class="text-2xl font-extrabold">Konsep dasar eliminasi</h2>
+        <p class="mt-3 text-slate-600">Samakan koefisien salah satu variabel, lalu kurangkan (jika tandanya sama) atau jumlahkan (jika berbeda) kedua persamaan agar variabel itu hilang. Titik potong kedua garis adalah solusinya.</p>
+    </section>
+
+    <section id="simulasi" class="max-w-7xl mx-auto px-4 py-12">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+            <h2 class="text-2xl font-extrabold">Kanvas grafik SPLDV</h2>
+            <div class="flex gap-2">
+                <button id="btn-mode-builtin" onclick="switchWorkspaceMode('builtin')" class="px-4 py-2 rounded-xl text-sm font-semibold border border-slate-200 bg-white hover:bg-slate-100">Kanvas bawaan</button>
+                <button id="btn-mode-embed" onclick="switchWorkspaceMode('embed')" class="px-4 py-2 rounded-xl text-sm font-semibold border border-slate-200 bg-white hover:bg-slate-100">GeoGebra online</button>
+            </div>
+        </div>
+        <div id="external-ggb-panel" class="hidden mb-5 bg-white border border-slate-200 rounded-2xl p-4">
+            <div class="flex flex-wrap gap-2"><input id="ggb-material-input" placeholder="ID atau tautan materi GeoGebra" class="flex-1 border rounded-xl px-3 py-2"><button onclick="loadExternalGeoGebra()" class="px-4 py-2 rounded-xl text-sm font-semibold border border-slate-200 bg-white hover:bg-slate-100">Muat applet</button></div>
+            <div id="ggb-applet-container" class="mt-3 overflow-x-auto"></div>
+        </div>
+        <div class="grid lg:grid-cols-2 gap-5">
+            <div class="space-y-4">
+                <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-2"><p class="font-bold">Persamaan 1: <span id="eq1-display" class="font-mono text-indigo-600"></span></p><label class="flex items-center gap-2 text-sm font-mono"><span class="w-16">a1 = <b id="val-a1">2</b></span><input id="slider-a1" type="range" min="-10" max="10" value="2" class="flex-1"></label><label class="flex items-center gap-2 text-sm font-mono"><span class="w-16">b1 = <b id="val-b1">3</b></span><input id="slider-b1" type="range" min="-10" max="10" value="3" class="flex-1"></label><label class="flex items-center gap-2 text-sm font-mono"><span class="w-16">c1 = <b id="val-c1">12</b></span><input id="slider-c1" type="range" min="-30" max="30" value="12" class="flex-1"></label></div>
+                <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-2"><p class="font-bold">Persamaan 2: <span id="eq2-display" class="font-mono text-indigo-600"></span></p><label class="flex items-center gap-2 text-sm font-mono"><span class="w-16">a2 = <b id="val-a2">4</b></span><input id="slider-a2" type="range" min="-10" max="10" value="4" class="flex-1"></label><label class="flex items-center gap-2 text-sm font-mono"><span class="w-16">b2 = <b id="val-b2">-1</b></span><input id="slider-b2" type="range" min="-10" max="10" value="-1" class="flex-1"></label><label class="flex items-center gap-2 text-sm font-mono"><span class="w-16">c2 = <b id="val-c2">5</b></span><input id="slider-c2" type="range" min="-30" max="30" value="5" class="flex-1"></label></div>
+                <div class="grid grid-cols-2 gap-3"><button id="btn-elim-x" onclick="setEliminationTarget('x')">Eliminasi x</button><button id="btn-elim-y" onclick="setEliminationTarget('y')">Eliminasi y</button></div>
+                <div id="algebra-steps-container" class="bg-indigo-50 rounded-2xl p-4 space-y-2 font-mono text-sm"></div>
+            </div>
+            <div>
+                <div class="flex items-center gap-2 mb-2"><span id="point-dot"></span><b id="intersection-text"></b></div>
+                <div id="canvas-container" class="h-[420px] bg-white border border-slate-200 rounded-2xl overflow-hidden"><canvas id="cartesianCanvas" class="block cursor-grab touch-none"></canvas></div>
+                <div class="flex flex-wrap items-center gap-2 mt-3"><button onclick="zoomCanvas(1.25)" class="px-4 py-2 rounded-xl text-sm font-semibold border border-slate-200 bg-white hover:bg-slate-100">Perbesar</button><button onclick="zoomCanvas(0.8)" class="px-4 py-2 rounded-xl text-sm font-semibold border border-slate-200 bg-white hover:bg-slate-100">Perkecil</button><button onclick="resetSimulation()" class="px-4 py-2 rounded-xl text-sm font-semibold border border-slate-200 bg-white hover:bg-slate-100">Reset</button><span id="zoom-level-text" class="text-sm">Skala: 100%</span></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3B. MODE GAME TANTANGAN SPLDV INTERAKTIF (BISA MAIN ULANG SAAT MENYERAH) -->
+    <section id="game-spldv" class="py-14 sm:py-20 bg-gradient-to-b from-white via-indigo-50/40 to-slate-50 border-t border-slate-200/80">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-10">
+                <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold uppercase tracking-wider mb-3">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    Mode Game Interaktif
+                </span>
+                <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900">
+                    Game Tantangan SPLDV
+                </h2>
+                <p class="text-slate-600 mt-3 text-sm sm:text-base">
+                    Uji kecepatan dan ketepatanmu menemukan nilai <span class="font-mono font-bold text-indigo-700">(x, y)</span> dengan metode eliminasi. Jika buntu, gunakan petunjuk, cek di grafik GeoGebra, atau menyerah lalu <strong>main ulang</strong> kapan saja!
+                </p>
+            </div>
+
+            <!-- Kartu Utama Game -->
+            <div class="bg-white rounded-3xl border border-indigo-200/80 shadow-xl overflow-hidden">
+                <!-- Bar Status Game (Ronde, Skor, Streak, Nyawa) -->
+                <div class="bg-slate-900 text-white px-5 py-4 flex flex-wrap items-center justify-between gap-4">
+                    <div class="flex items-center gap-3">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Ronde</span>
+                        <span id="game-round" class="font-mono font-bold text-base bg-slate-800 px-3 py-1 rounded-xl border border-slate-700">1 / 5</span>
+                    </div>
+                    <div class="flex items-center gap-4 sm:gap-6">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs text-slate-400">Skor:</span>
+                            <span id="game-score" class="font-mono font-bold text-emerald-400 text-base">0</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs text-slate-400">Streak:</span>
+                            <span id="game-streak" class="font-mono font-bold text-amber-400 text-base">0🔥</span>
+                        </div>
+                        <div class="flex items-center gap-1.5" title="Nyawa tersisa">
+                            <span class="text-xs text-slate-400 mr-1">Nyawa:</span>
+                            <span id="game-lives" class="text-base tracking-widest">❤️❤️❤️</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Isi Area Permainan -->
+                <div class="p-6 sm:p-8 space-y-6">
+                    <!-- Area Soal Aktif -->
+                    <div id="game-play-area" class="space-y-6">
+                        <!-- Kotak Persamaan Soal -->
+                        <div class="bg-indigo-50/70 border border-indigo-100 rounded-2xl p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                            <div>
+                                <p class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-2">Tentukan titik potong A(x, y) dari SPLDV berikut:</p>
+                                <div class="font-mono text-xl sm:text-2xl font-extrabold text-slate-900 space-y-1.5">
+                                    <div id="game-eq1" class="text-indigo-700">(1) 2x + y = 7</div>
+                                    <div id="game-eq2" class="text-rose-600">(2) x - y = 2</div>
+                                </div>
+                            </div>
+                            <button onclick="loadGameQuestionToGraph()" class="self-start md:self-center inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs sm:text-sm font-bold shadow-sm transition-all">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"/></svg>
+                                Muat Soal ke Grafik GeoGebra
+                            </button>
+                        </div>
+
+                        <!-- Input Jawaban x dan y -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                                <label for="game-input-x" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Nilai Variabel <span class="font-mono text-indigo-600 text-sm">x</span></label>
+                                <input id="game-input-x" type="number" step="1" placeholder="Contoh: 3" class="w-full px-4 py-3 rounded-xl border border-slate-300 font-mono font-bold text-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:bg-slate-200 disabled:text-slate-500">
+                            </div>
+                            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                                <label for="game-input-y" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Nilai Variabel <span class="font-mono text-rose-600 text-sm">y</span></label>
+                                <input id="game-input-y" type="number" step="1" placeholder="Contoh: 1" class="w-full px-4 py-3 rounded-xl border border-slate-300 font-mono font-bold text-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-rose-500 disabled:bg-slate-200 disabled:text-slate-500">
+                            </div>
+                        </div>
+
+                        <!-- Tombol Aksi Game -->
+                        <div class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3">
+                            <button id="btn-game-check" onclick="checkGameAnswer()" class="flex-1 min-w-[160px] py-3.5 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-bold text-sm shadow-md shadow-emerald-600/20 transition-all">
+                                ✓ Cek Jawaban
+                            </button>
+                            <button id="btn-game-hint" onclick="showGameHint()" class="py-3.5 px-5 rounded-2xl bg-amber-100 hover:bg-amber-200 disabled:opacity-50 disabled:cursor-not-allowed text-amber-900 font-bold text-sm border border-amber-200 transition-all">
+                                💡 Petunjuk (Hint)
+                            </button>
+                            <button id="btn-game-giveup" onclick="giveUpCurrentRound()" class="py-3.5 px-5 rounded-2xl bg-rose-50 hover:bg-rose-100 disabled:opacity-50 disabled:cursor-not-allowed text-rose-700 font-bold text-sm border border-rose-200 transition-all">
+                                🏳️ Menyerah (Lihat Jawaban)
+                            </button>
+                        </div>
+
+                        <!-- Kotak Petunjuk (Hint) -->
+                        <div id="game-hint-box" class="hidden p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs sm:text-sm space-y-1">
+                            <p class="font-bold flex items-center gap-2"><span>💡</span> Petunjuk Penyamaan Koefisien:</p>
+                            <p id="game-hint-text" class="leading-relaxed"></p>
+                        </div>
+
+                        <!-- Kotak Umpan Balik / Pembahasan Menyerah -->
+                        <div id="game-feedback-box" class="hidden rounded-2xl p-5 border space-y-4">
+                            <div id="game-feedback-title" class="font-extrabold text-base sm:text-lg"></div>
+                            <div id="game-feedback-detail" class="text-xs sm:text-sm leading-relaxed space-y-2"></div>
+                            
+                            <!-- Tombol Main Ulang & Soal Berikutnya setelah Menyerah / Benar / Salah -->
+                            <div id="game-post-actions" class="pt-3 border-t border-black/10 flex flex-col sm:flex-row gap-3">
+                                <button id="btn-game-next" onclick="nextGameRound()" class="hidden flex-1 py-3 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm transition-all">
+                                    Coba Soal Berikutnya →
+                                </button>
+                                <button id="btn-game-restart-inline" onclick="restartGame()" class="flex-1 py-3 px-5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-sm transition-all">
+                                    🔄 Main Ulang Game
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Layar Akhir Game (Menang / Kalah) -->
+                    <div id="game-over-screen" class="hidden text-center py-8 px-4 space-y-5">
+                        <div id="game-over-emoji" class="text-5xl">🏆</div>
+                        <h3 id="game-over-title" class="text-2xl sm:text-3xl font-extrabold text-slate-900">Permainan Selesai!</h3>
+                        <p id="game-over-subtitle" class="text-slate-600 text-sm sm:text-base max-w-md mx-auto"></p>
+                        <div class="inline-flex items-center gap-6 bg-slate-50 border border-slate-200 px-6 py-3.5 rounded-2xl font-mono text-sm sm:text-base">
+                            <div>Skor Akhir: <strong id="game-final-score" class="text-emerald-600">0</strong></div>
+                            <div class="w-px h-5 bg-slate-300"></div>
+                            <div>Streak Terbaik: <strong id="game-best-streak" class="text-amber-600">0</strong></div>
+                        </div>
+                        <div class="pt-3">
+                            <button onclick="restartGame()" class="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-base shadow-lg shadow-indigo-600/25 transition-all transform hover:-translate-y-0.5">
+                                🔄 Main Ulang Game dari Awal
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. PANDUAN PENGGUNAAN APPLET GEOGEBRA (4 LANGKAH) -->
+    <section id="panduan" class="py-14 sm:py-20 bg-white border-t border-slate-200/70">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-12">
+                <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Panduan Praktis</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">
+                    Cara Menggunakan Simulasi Interaktif Ini
+                </h2>
+                <p class="text-slate-600 mt-3 text-sm sm:text-base">
+                    Ikuti empat langkah mudah berikut untuk menghubungkan konsep perhitungan aljabar dengan tampilan grafiknya.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Langkah 1 -->
+                <div class="bg-slate-50 rounded-3xl p-6 border border-slate-200/80 hover:border-indigo-300 transition-all">
+                    <div class="w-10 h-10 rounded-2xl bg-indigo-600 text-white font-extrabold flex items-center justify-center text-lg mb-4 shadow-sm">1</div>
+                    <h3 class="font-bold text-slate-900 text-lg mb-2">Masukkan Persamaan dengan Menggeser Tombol (Slider)</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        Geser tombol pengatur pada koefisien <span class="font-mono font-semibold text-indigo-600">a₁, b₁, c₁</span> untuk Persamaan 1 dan <span class="font-mono font-semibold text-rose-600">a₂, b₂, c₂</span> untuk Persamaan 2 agar sesuai dengan persamaan yang ingin Anda selesaikan.
+                    </p>
+                </div>
+
+                <!-- Langkah 2 -->
+                <div class="bg-slate-50 rounded-3xl p-6 border border-slate-200/80 hover:border-indigo-300 transition-all">
+                    <div class="w-10 h-10 rounded-2xl bg-indigo-600 text-white font-extrabold flex items-center justify-center text-lg mb-4 shadow-sm">2</div>
+                    <h3 class="font-bold text-slate-900 text-lg mb-2">Pilih Target Eliminasi</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        Klik tombol <strong>"Eliminasi x"</strong> atau <strong>"Eliminasi y"</strong> untuk melihat bagaimana sistem menyamakan koefisien kedua persamaan secara otomatis.
+                    </p>
+                </div>
+
+                <!-- Langkah 3 -->
+                <div class="bg-slate-50 rounded-3xl p-6 border border-slate-200/80 hover:border-indigo-300 transition-all">
+                    <div class="w-10 h-10 rounded-2xl bg-indigo-600 text-white font-extrabold flex items-center justify-center text-lg mb-4 shadow-sm">3</div>
+                    <h3 class="font-bold text-slate-900 text-lg mb-2">Amati Titik Potong</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        Perhatikan titik <strong>A</strong> tempat kedua garis berpotongan. Koordinat <span class="font-mono font-semibold text-emerald-700">(x, y)</span> titik tersebut adalah himpunan penyelesaian yang Anda cari!
+                    </p>
+                </div>
+
+                <!-- Langkah 4 -->
+                <div class="bg-slate-50 rounded-3xl p-6 border border-slate-200/80 hover:border-indigo-300 transition-all">
+                    <div class="w-10 h-10 rounded-2xl bg-indigo-600 text-white font-extrabold flex items-center justify-center text-lg mb-4 shadow-sm">4</div>
+                    <h3 class="font-bold text-slate-900 text-lg mb-2">Cek Langkah Aljabar</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        Amati panel <strong>"Langkah Penyelesaian"</strong> di sisi kanan untuk mencocokkan hitungan manual Anda dengan proses eliminasi langkah demi langkah.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. KEUNGGULAN BELAJAR DENGAN VISUALISASI GEOGEBRA -->
+    <section class="py-14 sm:py-20 bg-slate-900 text-white">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-12">
+                <span class="text-xs font-bold uppercase tracking-wider text-indigo-400">Keunggulan Media</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold mt-2">
+                    Mengapa Belajar SPLDV di Sini Lebih Mudah?
+                </h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Fitur 1 -->
+                <div class="bg-slate-800/70 rounded-3xl p-7 border border-slate-700">
+                    <div class="w-12 h-12 rounded-2xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center mb-5">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Visualisasi Langsung</h3>
+                    <p class="text-slate-300 text-sm leading-relaxed">
+                        Tidak lagi sekadar membayangkan angka abstrak; pahami arti geometris dari "menghilangkan variabel" saat dua garis saling berpotongan.
+                    </p>
+                </div>
+
+                <!-- Fitur 2 -->
+                <div class="bg-slate-800/70 rounded-3xl p-7 border border-slate-700">
+                    <div class="w-12 h-12 rounded-2xl bg-rose-500/20 text-rose-400 flex items-center justify-center mb-5">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Bebas Bereksperimen</h3>
+                    <p class="text-slate-300 text-sm leading-relaxed">
+                        Ubah angka sesuka hati dan lihat apa yang terjadi jika kedua garis <strong>sejajar</strong> (tidak ada solusi) atau <strong>berimpit</strong> (solusi tak hingga).
+                    </p>
+                </div>
+
+                <!-- Fitur 3 -->
+                <div class="bg-slate-800/70 rounded-3xl p-7 border border-slate-700">
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center mb-5">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Umpan Balik Instan</h3>
+                    <p class="text-slate-300 text-sm leading-relaxed">
+                        Cocok digunakan siswa untuk mengecek kebenaran jawaban PR maupun guru sebagai alat peraga interaktif di depan kelas.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. TANTANGAN MINI / LATIHAN SOAL INTERAKTIF -->
+    <section id="tantangan" class="py-16 sm:py-24 bg-gradient-to-b from-indigo-50/70 to-white border-t border-slate-200">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="bg-white rounded-3xl p-6 sm:p-10 shadow-xl border border-indigo-100">
+                <div class="text-center max-w-2xl mx-auto mb-10">
+                    <span class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold uppercase tracking-wider mb-3">
+                        Tantangan Mini
+                    </span>
+                    <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900">
+                        Siap Menguji Pemahamanmu?
+                    </h2>
+                    <p class="text-slate-600 mt-3 text-sm sm:text-base">
+                        Jangan hanya melihat—geser <em>slider</em>-nya sekarang! Temukan titik potong dari persamaan <span class="font-mono font-bold text-indigo-700">2x + 3y = 12</span> dan <span class="font-mono font-bold text-rose-600">4x - y = 5</span> atau pilih bank soal di bawah ini untuk langsung dimuat ke kanvas.
+                    </p>
+                </div>
+
+                <!-- Bank Soal Interaktif -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+                    <!-- Soal 1 (Default dari Copywriting) -->
+                    <div class="p-5 rounded-2xl border border-slate-200 hover:border-indigo-400 bg-slate-50/70 flex flex-col justify-between gap-4 transition-all">
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-bold text-indigo-600">Soal #1 • Tingkat Dasar</span>
+                                <span class="text-xs px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 font-semibold">1 Titik Potong</span>
+                            </div>
+                            <p class="font-mono text-sm sm:text-base font-bold text-slate-800">
+                                2x + 3y = 12 <br>
+                                4x − y = 5
+                            </p>
+                        </div>
+                        <button onclick="applyPreset(2, 3, 12, 4, -1, 5, 'Soal #1')" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold transition-colors">
+                            Muat ke Simulasi Grafik ↑
+                        </button>
+                    </div>
+
+                    <!-- Soal 2 (Bilangan Bulat Rapi) -->
+                    <div class="p-5 rounded-2xl border border-slate-200 hover:border-indigo-400 bg-slate-50/70 flex flex-col justify-between gap-4 transition-all">
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-bold text-indigo-600">Soal #2 • Koefisien Berlawanan</span>
+                                <span class="text-xs px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 font-semibold">Solusi Bulat</span>
+                            </div>
+                            <p class="font-mono text-sm sm:text-base font-bold text-slate-800">
+                                3x + 2y = 12 <br>
+                                2x − 2y = −2
+                            </p>
+                        </div>
+                        <button onclick="applyPreset(3, 2, 12, 2, -2, -2, 'Soal #2')" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold transition-colors">
+                            Muat ke Simulasi Grafik ↑
+                        </button>
+                    </div>
+
+                    <!-- Soal 3 (Garis Sejajar - Tidak Ada Solusi) -->
+                    <div class="p-5 rounded-2xl border border-slate-200 hover:border-indigo-400 bg-slate-50/70 flex flex-col justify-between gap-4 transition-all">
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-bold text-amber-600">Soal #3 • Kasus Khusus</span>
+                                <span class="text-xs px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold">Garis Sejajar</span>
+                            </div>
+                            <p class="font-mono text-sm sm:text-base font-bold text-slate-800">
+                                2x + y = 4 <br>
+                                4x + 2y = 12
+                            </p>
+                        </div>
+                        <button onclick="applyPreset(2, 1, 4, 4, 2, 12, 'Soal #3 (Garis Sejajar)')" class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs sm:text-sm font-bold transition-colors">
+                            Uji Kasus Garis Sejajar ↑
+                        </button>
+                    </div>
+
+                    <!-- Soal 4 (Garis Berimpit - Solusi Tak Hingga) -->
+                    <div class="p-5 rounded-2xl border border-slate-200 hover:border-indigo-400 bg-slate-50/70 flex flex-col justify-between gap-4 transition-all">
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-bold text-purple-600">Soal #4 • Kasus Khusus</span>
+                                <span class="text-xs px-2 py-0.5 rounded bg-purple-100 text-purple-800 font-semibold">Garis Berimpit</span>
+                            </div>
+                            <p class="font-mono text-sm sm:text-base font-bold text-slate-800">
+                                x + 2y = 5 <br>
+                                2x + 4y = 10
+                            </p>
+                        </div>
+                        <button onclick="applyPreset(1, 2, 5, 2, 4, 10, 'Soal #4 (Garis Berimpit)')" class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs sm:text-sm font-bold transition-colors">
+                            Uji Kasus Garis Berimpit ↑
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tombol Aksi Penutup Sesuai Copywriting -->
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4 border-t border-slate-100">
+                    <button onclick="resetSimulation(); scrollToSimulasi();" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm transition-colors">
+                        Reset Kanvas
+                    </button>
+                    <button onclick="loadRandomExample(); scrollToSimulasi();" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md transition-colors">
+                        Muat Contoh Soal Baru
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER EDUKATIF -->
+    <footer class="bg-slate-950 text-slate-400 py-10 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm">
+            <div class="flex items-center gap-2">
+                <span class="font-bold text-white">GeoMathLab</span>
+                <span>•</span>
+                <span>Media Pembelajaran Interaktif SPLDV Metode Eliminasi</span>
+            </div>
+            <p class="text-slate-500 text-center sm:text-right">
+                Dirancang untuk eksplorasi visual aljabar & geometri berbasis GeoGebra.
+            </p>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT ENGINE UNTUK SIMULASI GRAFIK & ALJABAR REAL-TIME -->
+    <script>
+        /**
+         * State Utama Aplikasi SPLDV
+         */
+        const state = {
+            a1: 2, b1: 3, c1: 12,
+            a2: 4, b2: -1, c2: 5,
+            elimTarget: 'x', // 'x' atau 'y'
+            scale: 28,       // Piksel per 1 satuan Kartesius
+            offsetX: 0,      // Geser horizontal kanvas
+            offsetY: 0,      // Geser vertikal kanvas
+            isDragging: false,
+            dragStartX: 0,
+            dragStartY: 0
+        };
+
+        // Referensi Elemen DOM
+        const canvas = document.getElementById('cartesianCanvas');
+        const ctx = canvas ? canvas.getContext('2d') : null;
+        const container = document.getElementById('canvas-container');
+
+        const sliders = {
+            a1: document.getElementById('slider-a1'),
+            b1: document.getElementById('slider-b1'),
+            c1: document.getElementById('slider-c1'),
+            a2: document.getElementById('slider-a2'),
+            b2: document.getElementById('slider-b2'),
+            c2: document.getElementById('slider-c2'),
+        };
+
+        /**
+         * Menampilkan notifikasi toast halus (tanpa alert)
+         */
+        function showToast(msg) {
+            const toast = document.getElementById('toast-notification');
+            const toastMsg = document.getElementById('toast-message');
+            toastMsg.textContent = msg;
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            
+            clearTimeout(window.toastTimer);
+            window.toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 3000);
+        }
+
+        /**
+         * Memformat persamaan linear ax + by = c menjadi string rapi
+         */
+        function formatLinearEq(a, b, c) {
+            let parts = [];
+            if (a !== 0) {
+                if (a === 1) parts.push('x');
+                else if (a === -1) parts.push('-x');
+                else parts.push(`${a}x`);
+            }
+            if (b !== 0) {
+                if (parts.length === 0) {
+                    if (b === 1) parts.push('y');
+                    else if (b === -1) parts.push('-y');
+                    else parts.push(`${b}y`);
+                } else {
+                    if (b === 1) parts.push('+ y');
+                    else if (b === -1) parts.push('- y');
+                    else if (b > 0) parts.push(`+ ${b}y`);
+                    else parts.push(`- ${Math.abs(b)}y`);
+                }
+            }
+            if (parts.length === 0) parts.push('0');
+            return `${parts.join(' ')} = ${c}`;
+        }
+
+        /**
+         * Menghitung FPB (GCD) & KPK (LCM) untuk penyamaan koefisien eliminasi
+         */
+        function gcd(x, y) {
+            x = Math.abs(x);
+            y = Math.abs(y);
+            while (y) {
+                let t = y;
+                y = x % y;
+                x = t;
+            }
+            return x || 1;
+        }
+
+        function lcm(x, y) {
+            if (x === 0 || y === 0) return 0;
+            return Math.abs((x * y) / gcd(x, y));
+        }
+
+        /**
+         * Memformat angka desimal/bulat dengan rapi
+         */
+        function formatNum(num) {
+            if (Number.isInteger(num)) return num.toString();
+            return parseFloat(num.toFixed(2)).toString();
+        }
+
+        /**
+         * Mengubah target eliminasi ('x' atau 'y')
+         */
+        function setEliminationTarget(target) {
+            state.elimTarget = target;
+            const btnX = document.getElementById('btn-elim-x');
+            const btnY = document.getElementById('btn-elim-y');
+
+            if (target === 'x') {
+                btnX.className = 'py-3 px-4 rounded-2xl font-bold text-sm bg-indigo-600 text-white shadow-md shadow-indigo-600/20 transition-all flex items-center justify-center gap-2';
+                btnY.className = 'py-3 px-4 rounded-2xl font-bold text-sm bg-slate-100 text-slate-700 hover:bg-slate-200 transition-all flex items-center justify-center gap-2';
+            } else {
+                btnY.className = 'py-3 px-4 rounded-2xl font-bold text-sm bg-indigo-600 text-white shadow-md shadow-indigo-600/20 transition-all flex items-center justify-center gap-2';
+                btnX.className = 'py-3 px-4 rounded-2xl font-bold text-sm bg-slate-100 text-slate-700 hover:bg-slate-200 transition-all flex items-center justify-center gap-2';
+            }
+            updateAll();
+        }
+
+        /**
+         * Memperbarui teks persamaan, solusi, langkah aljabar, dan menggambar ulang kanvas
+         */
+        function updateAll() {
+            // Ambil nilai terbaru dari state
+            const { a1, b1, c1, a2, b2, c2, elimTarget } = state;
+
+            // Update label nilai slider jika elemen tersedia
+            const setElText = (id, val) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = val;
+            };
+
+            setElText('val-a1', a1);
+            setElText('val-b1', b1);
+            setElText('val-c1', c1);
+            setElText('val-a2', a2);
+            setElText('val-b2', b2);
+            setElText('val-c2', c2);
+
+            // Update tampilan persamaan
+            const eq1Str = formatLinearEq(a1, b1, c1);
+            const eq2Str = formatLinearEq(a2, b2, c2);
+            setElText('eq1-display', eq1Str);
+            setElText('eq2-display', eq2Str);
+
+            // Hitung determinan (Aturan Cramer / Eliminasi)
+            const det = a1 * b2 - a2 * b1;
+            const detX = c1 * b2 - c2 * b1;
+            const detY = a1 * c2 - a2 * c1;
+
+            const intersectionText = document.getElementById('intersection-text');
+            const pointDot = document.getElementById('point-dot');
+
+            let solutionType = 'unique'; // 'unique', 'parallel', 'coincident', 'invalid'
+            let solX = 0, solY = 0;
+
+            if ((a1 === 0 && b1 === 0) || (a2 === 0 && b2 === 0)) {
+                solutionType = 'invalid';
+                if (intersectionText) intersectionText.textContent = 'Koefisien x & y tidak boleh nol semua';
+                if (pointDot) pointDot.className = 'w-3.5 h-3.5 rounded-full bg-slate-400 shrink-0';
+            } else if (det !== 0) {
+                solutionType = 'unique';
+                solX = detX / det;
+                solY = detY / det;
+                if (intersectionText) intersectionText.textContent = `A = (${formatNum(solX)}, ${formatNum(solY)})`;
+                if (pointDot) pointDot.className = 'w-3.5 h-3.5 rounded-full bg-emerald-500 ring-4 ring-emerald-100 shrink-0';
+            } else {
+                // det === 0 -> Sejajar atau Berimpit
+                if (detX === 0 && detY === 0) {
+                    solutionType = 'coincident';
+                    if (intersectionText) intersectionText.textContent = 'Garis Berimpit (Solusi Tak Hingga)';
+                    if (pointDot) pointDot.className = 'w-3.5 h-3.5 rounded-full bg-purple-500 ring-4 ring-purple-100 shrink-0';
+                } else {
+                    solutionType = 'parallel';
+                    if (intersectionText) intersectionText.textContent = 'Garis Sejajar (Tidak Ada Solusi)';
+                    if (pointDot) pointDot.className = 'w-3.5 h-3.5 rounded-full bg-amber-500 ring-4 ring-amber-100 shrink-0';
+                }
+            }
+
+            if (document.getElementById('algebra-steps-container')) {
+                renderAlgebraSteps(eq1Str, eq2Str, solutionType, solX, solY);
+            }
+            if (canvas && ctx) {
+                drawCartesian(solutionType, solX, solY);
+            }
+        }
+
+        /**
+         * Mengatur ukuran kanvas agar responsif sesuai kontainer
+         */
+        function resizeCanvas() {
+            if (!canvas || !container) return;
+            const rect = container.getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+            updateAll();
+        }
+
+        /**
+         * Kontrol Zoom & Geser Kanvas
+         */
+        function zoomCanvas(factor) {
+            state.scale = Math.min(Math.max(state.scale * factor, 12), 80);
+            const pct = Math.round((state.scale / 28) * 100);
+            document.getElementById('zoom-level-text').textContent = `Skala: ${pct}%`;
+            updateAll();
+        }
+
+        function resetView() {
+            state.scale = 28;
+            state.offsetX = 0;
+            state.offsetY = 0;
+            document.getElementById('zoom-level-text').textContent = `Skala: 100%`;
+            updateAll();
+        }
+
+        function resetSimulation() {
+            applyPreset(2, 3, 12, 4, -1, 5, 'Default (2x + 3y = 12 & 4x - y = 5)', false);
+            resetView();
+            showToast('Kanvas telah direset ke persamaan awal.');
+        }
+
+        /**
+         * Memuat preset soal ke slider dan kanvas
+         */
+        function applyPreset(a1, b1, c1, a2, b2, c2, label = '', notify = true) {
+            state.a1 = a1; state.b1 = b1; state.c1 = c1;
+            state.a2 = a2; state.b2 = b2; state.c2 = c2;
+
+            if (sliders.a1) sliders.a1.value = a1;
+            if (sliders.b1) sliders.b1.value = b1;
+            if (sliders.c1) sliders.c1.value = c1;
+            if (sliders.a2) sliders.a2.value = a2;
+            if (sliders.b2) sliders.b2.value = b2;
+            if (sliders.c2) sliders.c2.value = c2;
+
+            updateAll();
+            if (notify) {
+                showToast(`${label} dimuat ke simulasi!`);
+                scrollToSimulasi();
+            }
+        }
+
+        function scrollToSimulasi() {
+            const el = document.getElementById('simulasi');
+            if (el) el.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        /**
+         * Memuat contoh soal acak dengan solusi bilangan bulat
+         */
+        function loadRandomExample() {
+            const xAns = Math.floor(Math.random() * 7) - 3; // -3 s.d. 3
+            const yAns = Math.floor(Math.random() * 7) - 3; // -3 s.d. 3
+            let a1 = Math.floor(Math.random() * 5) + 1;
+            let b1 = (Math.floor(Math.random() * 4) + 1) * (Math.random() > 0.5 ? 1 : -1);
+            let a2 = Math.floor(Math.random() * 5) + 1;
+            let b2 = (Math.floor(Math.random() * 4) + 1) * (Math.random() > 0.5 ? 1 : -1);
+
+            // Pastikan tidak sejajar
+            if (a1 * b2 === a2 * b1) b2 = -b2;
+
+            const c1 = a1 * xAns + b1 * yAns;
+            const c2 = a2 * xAns + b2 * yAns;
+
+            applyPreset(a1, b1, c1, a2, b2, c2, 'Contoh Soal Acak Baru', true);
+        }
+
+        /**
+         * Switcher Mode Kanvas Bawaan vs GeoGebra Eksternal
+         */
+        function switchWorkspaceMode(mode) {
+            const btnBuiltIn = document.getElementById('btn-mode-builtin');
+            const btnEmbed = document.getElementById('btn-mode-embed');
+            const embedPanel = document.getElementById('external-ggb-panel');
+
+            if (mode === 'builtin') {
+                embedPanel.classList.add('hidden');
+                btnBuiltIn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow-sm transition-all';
+                btnEmbed.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition-all';
+            } else {
+                embedPanel.classList.remove('hidden');
+                btnEmbed.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow-sm transition-all';
+                btnBuiltIn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition-all';
+            }
+        }
+
+        /**
+         * Memuat Applet GeoGebra Eksternal menggunakan GeoGebra Deploy API
+         */
+        function loadExternalGeoGebra() {
+            const rawInput = document.getElementById('ggb-material-input').value.trim();
+            if (!rawInput) {
+                showToast('Silakan masukkan Material ID atau URL GeoGebra terlebih dahulu.');
+                return;
+            }
+
+            // Ekstrak Material ID jika pengguna menempelkan URL penuh
+            let materialId = rawInput;
+            const urlMatch = rawInput.match(/(?:m\/|material\/show\/id\/)([a-zA-Z0-9]+)/);
+            if (urlMatch && urlMatch[1]) {
+                materialId = urlMatch[1];
+            }
+
+            const targetContainer = document.getElementById('ggb-applet-container');
+            targetContainer.innerHTML = '';
+
+            try {
+                if (typeof GGBApplet !== 'undefined') {
+                    const params = {
+                        appName: 'classic',
+                        material_id: materialId,
+                        width: targetContainer.clientWidth || 800,
+                        height: 480,
+                        showToolBar: true,
+                        showAlgebraInput: true,
+                        showMenuBar: false
+                    };
+                    const applet = new GGBApplet(params, true);
+                    applet.inject('ggb-applet-container');
+                    showToast(`Memuat Applet GeoGebra (${materialId})...`);
+                } else {
+                    targetContainer.innerHTML = `<p class="p-6 text-rose-600">Gagal memuat API GeoGebra. Pastikan koneksi internet aktif.</p>`;
+                }
+            } catch (err) {
+                targetContainer.innerHTML = `<p class="p-6 text-rose-600">Terjadi kesalahan saat memuat applet: ${err.message}</p>`;
+            }
+        }
+
+        // Event Listener untuk Semua Slider
+        Object.keys(sliders).forEach(key => {
+            if (sliders[key]) {
+                sliders[key].addEventListener('input', (e) => {
+                    state[key] = parseInt(e.target.value, 10);
+                    updateAll();
+                });
+            }
+        });
+
+        /* =====================================================================
+         * LOGIKA MODE GAME TANTANGAN SPLDV INTERAKTIF
+         * Mendukung skor, streak, nyawa, hint, menyerah & main ulang sempurna
+         * ===================================================================== */
+        const gameState = {
+            round: 1,
+            maxRounds: 5,
+            score: 0,
+            streak: 0,
+            bestStreak: 0,
+            lives: 3,
+            maxLives: 3,
+            hintUsed: false,
+            roundLocked: false,
+            current: { a1: 2, b1: 1, c1: 7, a2: 1, b2: -1, c2: 2, ansX: 3, ansY: 1 }
+        };
+
+        /**
+         * Membuat soal SPLDV acak dengan determinan != 0 dan solusi bilangan bulat rapi
+         */
+        function generateGameQuestion() {
+            const ansX = Math.floor(Math.random() * 7) - 3; // -3 s.d. 3
+            const ansY = Math.floor(Math.random() * 7) - 3; // -3 s.d. 3
+            let a1 = 1, b1 = 1, a2 = 1, b2 = -1;
+            let tries = 0;
+
+            while (tries < 50) {
+                tries++;
+                a1 = (Math.floor(Math.random() * 4) + 1) * (Math.random() > 0.35 ? 1 : -1);
+                b1 = (Math.floor(Math.random() * 4) + 1) * (Math.random() > 0.5 ? 1 : -1);
+                a2 = (Math.floor(Math.random() * 4) + 1) * (Math.random() > 0.35 ? 1 : -1);
+                b2 = (Math.floor(Math.random() * 4) + 1) * (Math.random() > 0.5 ? 1 : -1);
+                // Pastikan determinan tidak nol (solusi unik)
+                if (a1 * b2 - a2 * b1 !== 0) break;
+            }
+
+            const c1 = a1 * ansX + b1 * ansY;
+            const c2 = a2 * ansX + b2 * ansY;
+
+            // Pastikan konstanta masih masuk rentang slider [-20, 20] agar bisa dicek di grafik
+            if (Math.abs(c1) > 20 || Math.abs(c2) > 20) {
+                return generateGameQuestion();
+            }
+
+            return { a1, b1, c1, a2, b2, c2, ansX, ansY };
+        }
+
+        /**
+         * Memperbarui UI bar status game (Ronde, Skor, Streak, Nyawa)
+         */
+        function updateGameHUD() {
+            document.getElementById('game-round').textContent = `${gameState.round} / ${gameState.maxRounds}`;
+            document.getElementById('game-score').textContent = gameState.score;
+            document.getElementById('game-streak').textContent = `${gameState.streak}🔥`;
+            const hearts = '❤️'.repeat(Math.max(0, gameState.lives)) + '🤍'.repeat(Math.max(0, gameState.maxLives - gameState.lives));
+            document.getElementById('game-lives').textContent = hearts;
+        }
+
+        /**
+         * Menampilkan soal ronde saat ini dan mengaktifkan input
+         */
+        function renderGameRound() {
+            const q = gameState.current;
+            document.getElementById('game-eq1').textContent = `(1) ${formatLinearEq(q.a1, q.b1, q.c1)}`;
+            document.getElementById('game-eq2').textContent = `(2) ${formatLinearEq(q.a2, q.b2, q.c2)}`;
+
+            const inputX = document.getElementById('game-input-x');
+            const inputY = document.getElementById('game-input-y');
+            inputX.value = '';
+            inputY.value = '';
+            inputX.disabled = false;
+            inputY.disabled = false;
+
+            document.getElementById('btn-game-check').disabled = false;
+            document.getElementById('btn-game-hint').disabled = false;
+            document.getElementById('btn-game-giveup').disabled = false;
+
+            document.getElementById('game-hint-box').classList.add('hidden');
+            document.getElementById('game-feedback-box').classList.add('hidden');
+            document.getElementById('btn-game-next').classList.add('hidden');
+
+            document.getElementById('game-play-area').classList.remove('hidden');
+            document.getElementById('game-over-screen').classList.add('hidden');
+
+            gameState.hintUsed = false;
+            gameState.roundLocked = false;
+            updateGameHUD();
+        }
+
+        /**
+         * Memuat soal game saat ini langsung ke Kanvas Grafik GeoGebra di atas
+         */
+        function loadGameQuestionToGraph() {
+            const q = gameState.current;
+            applyPreset(q.a1, q.b1, q.c1, q.a2, q.b2, q.c2, `Soal Game Ronde ${gameState.round}`, true);
+        }
+
+        /**
+         * Menampilkan petunjuk langkah penyamaan koefisien untuk soal saat ini
+         */
+        function showGameHint() {
+            if (gameState.roundLocked) return;
+            const q = gameState.current;
+            const targetLcmX = lcm(q.a1, q.a2);
+            const m1 = q.a1 !== 0 ? Math.abs(targetLcmX / q.a1) : 1;
+            const m2 = q.a2 !== 0 ? Math.abs(targetLcmX / q.a2) : 1;
+            const sameSign = (q.a1 * m1 > 0 && q.a2 * m2 > 0) || (q.a1 * m1 < 0 && q.a2 * m2 < 0);
+
+            document.getElementById('game-hint-text').innerHTML =
+                `Untuk mengeliminasi variabel <strong>x</strong>, kalikan Persamaan (1) dengan <strong>${m1}</strong> dan Persamaan (2) dengan <strong>${m2}</strong>. ` +
+                `Setelah koefisien x sama besar, lakukan operasi <strong>${sameSign ? 'pengurangan (−)' : 'penjumlahan (+)'}</strong> untuk mendapatkan nilai <strong>y</strong>.`;
+            document.getElementById('game-hint-box').classList.remove('hidden');
+            gameState.hintUsed = true;
+            document.getElementById('btn-game-hint').disabled = true;
+        }
+
+        /**
+         * Membuat ringkasan langkah eliminasi lengkap untuk pembahasan jawaban
+         */
+        function buildGameSolutionHTML(q) {
+            const targetLcmX = lcm(q.a1, q.a2);
+            const m1 = q.a1 !== 0 ? Math.abs(targetLcmX / q.a1) : 1;
+            const m2 = q.a2 !== 0 ? Math.abs(targetLcmX / q.a2) : 1;
+            const na1 = q.a1 * m1, nb1 = q.b1 * m1, nc1 = q.c1 * m1;
+            const na2 = q.a2 * m2, nb2 = q.b2 * m2, nc2 = q.c2 * m2;
+            const isSameSign = (na1 > 0 && na2 > 0) || (na1 < 0 && na2 < 0);
+            const opSymbol = isSameSign ? '−' : '+';
+            const opSign = isSameSign ? -1 : 1;
+            const resB = nb1 + opSign * nb2;
+            const resC = nc1 + opSign * nc2;
+
+            return `
+                <div class="font-mono text-xs bg-white/90 p-3 rounded-xl border border-slate-200 space-y-1 mt-2">
+                    <div class="text-slate-500">Eliminasi x (×${m1} pada Pers. 1, ×${m2} pada Pers. 2):</div>
+                    <div>${formatLinearEq(na1, nb1, nc1)}</div>
+                    <div class="border-b border-slate-300 pb-1">${formatLinearEq(na2, nb2, nc2)}</div>
+                    <div class="font-bold text-slate-900">${resB}y = ${resC} (${opSymbol}) ⇒ y = ${q.ansY}</div>
+                    <div class="text-indigo-700 font-bold pt-1">Substitusi/Eliminasi y ⇒ x = ${q.ansX}</div>
+                </div>
+            `;
+        }
+
+        /**
+         * Mengunci input ronde aktif
+         */
+        function lockGameRound() {
+            gameState.roundLocked = true;
+            document.getElementById('game-input-x').disabled = true;
+            document.getElementById('game-input-y').disabled = true;
+            document.getElementById('btn-game-check').disabled = true;
+            document.getElementById('btn-game-hint').disabled = true;
+            document.getElementById('btn-game-giveup').disabled = true;
+        }
+
+        /**
+         * Memeriksa jawaban pemain
+         */
+        function checkGameAnswer() {
+            if (gameState.roundLocked) return;
+
+            const rawX = document.getElementById('game-input-x').value.trim();
+            const rawY = document.getElementById('game-input-y').value.trim();
+
+            if (rawX === '' || rawY === '') {
+                showToast('Masukkan nilai x dan y terlebih dahulu!');
+                return;
+            }
+
+            const userX = Number(rawX);
+            const userY = Number(rawY);
+            const q = gameState.current;
+            const fbBox = document.getElementById('game-feedback-box');
+            const fbTitle = document.getElementById('game-feedback-title');
+            const fbDetail = document.getElementById('game-feedback-detail');
+            const btnNext = document.getElementById('btn-game-next');
+
+            if (userX === q.ansX && userY === q.ansY) {
+                // Jawaban BENAR
+                lockGameRound();
+                const points = gameState.hintUsed ? 10 : 20;
+                gameState.score += points;
+                gameState.streak += 1;
+                if (gameState.streak > gameState.bestStreak) gameState.bestStreak = gameState.streak;
+                updateGameHUD();
+
+                fbBox.className = 'rounded-2xl p-5 border bg-emerald-50 border-emerald-200 text-emerald-900 space-y-3';
+                fbTitle.textContent = `🎉 Benar Sekali! (+${points} poin)`;
+                fbDetail.innerHTML = `Titik potongnya tepat di <strong class="font-mono">A(${q.ansX}, ${q.ansY})</strong>.${buildGameSolutionHTML(q)}`;
+                fbBox.classList.remove('hidden');
+
+                btnNext.textContent = gameState.round >= gameState.maxRounds ? 'Lihat Skor Akhir →' : 'Coba Soal Berikutnya →';
+                btnNext.classList.remove('hidden');
+            } else {
+                // Jawaban SALAH
+                gameState.lives = Math.max(0, gameState.lives - 1);
+                gameState.streak = 0;
+                updateGameHUD();
+
+                if (gameState.lives <= 0) {
+                    lockGameRound();
+                    fbBox.className = 'rounded-2xl p-5 border bg-rose-50 border-rose-200 text-rose-900 space-y-3';
+                    fbTitle.textContent = '💔 Nyawa Habis!';
+                    fbDetail.innerHTML = `Jawaban yang benar adalah <strong class="font-mono">A(${q.ansX}, ${q.ansY})</strong>.${buildGameSolutionHTML(q)}`;
+                    fbBox.classList.remove('hidden');
+                    btnNext.textContent = 'Lihat Hasil Akhir →';
+                    btnNext.classList.remove('hidden');
+                } else {
+                    fbBox.className = 'rounded-2xl p-5 border bg-amber-50 border-amber-200 text-amber-900 space-y-2';
+                    fbTitle.textContent = 'Belum Tepat, Coba Lagi!';
+                    fbDetail.innerHTML = `Periksa kembali perhitungan eliminasi atau klik <strong>Muat Soal ke Grafik GeoGebra</strong> untuk melihat titik potongnya. Sisa nyawa: <strong>${gameState.lives}</strong>.`;
+                    fbBox.classList.remove('hidden');
+                    btnNext.classList.add('hidden');
+                }
+            }
+        }
+
+        /**
+         * Menyerah pada ronde saat ini: kunci input, tampilkan jawaban lengkap,
+         * serta munculkan tombol Main Ulang Game & Coba Soal Berikutnya
+         */
+        function giveUpCurrentRound() {
+            if (gameState.roundLocked) return;
+            lockGameRound();
+            gameState.streak = 0;
+            updateGameHUD();
+
+            const q = gameState.current;
+            const fbBox = document.getElementById('game-feedback-box');
+            const fbTitle = document.getElementById('game-feedback-title');
+            const fbDetail = document.getElementById('game-feedback-detail');
+            const btnNext = document.getElementById('btn-game-next');
+
+            fbBox.className = 'rounded-2xl p-5 border bg-rose-50 border-rose-200 text-rose-900 space-y-3';
+            fbTitle.textContent = `🏳️ Anda Menyerah di Ronde ${gameState.round}`;
+            fbDetail.innerHTML = `
+                <p>Tidak masalah! Pelajari langkah eliminasinya di bawah ini. Jawaban yang benar adalah <strong class="font-mono text-base">A(${q.ansX}, ${q.ansY})</strong>.</p>
+                ${buildGameSolutionHTML(q)}
+            `;
+            fbBox.classList.remove('hidden');
+
+            btnNext.textContent = gameState.round >= gameState.maxRounds ? 'Lihat Skor Akhir →' : 'Coba Soal Berikutnya →';
+            btnNext.classList.remove('hidden');
+            showToast('Jawaban ditampilkan. Anda bisa Main Ulang atau lanjut ke soal berikutnya.');
+        }
+
+        /**
+         * Melanjutkan ke ronde berikutnya atau membuka layar selesai
+         */
+        function nextGameRound() {
+            if (gameState.lives <= 0 || gameState.round >= gameState.maxRounds) {
+                showGameOverScreen();
+                return;
+            }
+            gameState.round += 1;
+            gameState.current = generateGameQuestion();
+            renderGameRound();
+        }
+
+        /**
+         * Menampilkan layar akhir permainan (Menang / Kalah)
+         */
+        function showGameOverScreen() {
+            document.getElementById('game-play-area').classList.add('hidden');
+            const overScreen = document.getElementById('game-over-screen');
+            overScreen.classList.remove('hidden');
+
+            const isWin = gameState.lives > 0;
+            document.getElementById('game-over-emoji').textContent = isWin ? '🏆' : '🎮';
+            document.getElementById('game-over-title').textContent = isWin ? 'Selamat, Kamu Menuntaskan Tantangan!' : 'Permainan Berakhir!';
+            document.getElementById('game-over-subtitle').textContent = isWin
+                ? 'Kerja bagus! Kamu berhasil menyelesaikan semua ronde eliminasi SPLDV.'
+                : 'Jangan menyerah! Coba main ulang dan gunakan bantuan grafik GeoGebra jika perlu.';
+            document.getElementById('game-final-score').textContent = gameState.score;
+            document.getElementById('game-best-streak').textContent = gameState.bestStreak;
+        }
+
+        /**
+         * Mereset seluruh state permainan agar bisa langsung Main Ulang tanpa refresh
+         */
+        function restartGame() {
+            gameState.round = 1;
+            gameState.score = 0;
+            gameState.streak = 0;
+            gameState.bestStreak = 0;
+            gameState.lives = gameState.maxLives;
+            gameState.hintUsed = false;
+            gameState.roundLocked = false;
+            gameState.current = generateGameQuestion();
+            renderGameRound();
+            showToast('Game dimulai ulang dari Ronde 1!');
+        }
+
+        // Grafik Kartesius
+        function drawCartesian(type) {
+            const W = canvas.width, H = canvas.height, s = state.scale;
+            const ox = W / 2 + state.offsetX, oy = H / 2 + state.offsetY;
+            const line = (x1, y1, x2, y2, color, width) => {
+                ctx.strokeStyle = color; ctx.lineWidth = width;
+                ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+            };
+            ctx.clearRect(0, 0, W, H);
+            ctx.font = '11px sans-serif'; ctx.fillStyle = '#64748b';
+            const step = s < 20 ? 5 : 1;
+            for (let n = Math.ceil(-ox / s / step) * step; n * s + ox <= W; n += step) {
+                line(ox + n * s, 0, ox + n * s, H, '#e2e8f0', 1);
+                ctx.fillText(n, ox + n * s + 2, oy + 12);
+            }
+            for (let n = Math.ceil((oy - H) / s / step) * step; oy - n * s >= 0; n += step) {
+                line(0, oy - n * s, W, oy - n * s, '#e2e8f0', 1);
+                if (n) ctx.fillText(n, ox + 4, oy - n * s - 2);
+            }
+            line(0, oy, W, oy, '#334155', 1.5); line(ox, 0, ox, H, '#334155', 1.5);
+            const plot = (a, b, c, color, width) => {
+                if (b !== 0) {
+                    const x1 = -ox / s, x2 = (W - ox) / s;
+                    line(0, oy - (c - a * x1) / b * s, W, oy - (c - a * x2) / b * s, color, width);
+                } else if (a !== 0) line(ox + c / a * s, 0, ox + c / a * s, H, color, width);
+            };
+            plot(state.a1, state.b1, state.c1, '#4f46e5', type === 'coincident' ? 6 : 3);
+            plot(state.a2, state.b2, state.c2, '#f59e0b', 2.5);
+            if (type === 'unique') {
+                const det = state.a1 * state.b2 - state.a2 * state.b1;
+                const x = (state.c1 * state.b2 - state.c2 * state.b1) / det;
+                const y = (state.a1 * state.c2 - state.a2 * state.c1) / det;
+                ctx.fillStyle = '#10b981'; ctx.beginPath();
+                ctx.arc(ox + x * s, oy - y * s, 7, 0, Math.PI * 2); ctx.fill();
+            }
+        }
+
+        // Langkah eliminasi
+        function renderAlgebraSteps(eq1, eq2, type, x, y) {
+            const box = document.getElementById('algebra-steps-container');
+            if (type === 'invalid') { box.innerHTML = '<p>Setiap persamaan harus memiliki x atau y.</p>'; return; }
+            const { a1, b1, c1, a2, b2, c2, elimTarget: t } = state;
+            const u = t === 'x' ? a1 : b1, v = t === 'x' ? a2 : b2;
+            const other = t === 'x' ? 'y' : 'x';
+            if (!u || !v) {
+                box.innerHTML = `<p>Variabel <b>${t}</b> tidak ada di salah satu persamaan, jadi sudah tereliminasi.</p>` +
+                    (type === 'unique' ? `<p><b>x = ${formatNum(x)}, y = ${formatNum(y)}</b></p>` : '');
+                return;
+            }
+            const k = lcm(Math.abs(u), Math.abs(v)), m = k / Math.abs(u), n = k / Math.abs(v);
+            const op = u * v > 0 ? -1 : 1, sign = op < 0 ? '−' : '+';
+            const coef = (t === 'x' ? b1 : a1) * m + op * (t === 'x' ? b2 : a2) * n;
+            const rhs = c1 * m + op * c2 * n;
+            let out = `<p>1. Kalikan (1) dengan ${m}: <b>${formatLinearEq(a1 * m, b1 * m, c1 * m)}</b></p>
+                <p>2. Kalikan (2) dengan ${n}: <b>${formatLinearEq(a2 * n, b2 * n, c2 * n)}</b></p>
+                <p>3. Operasikan (${sign}) untuk menghilangkan ${t}: <b>${coef === 0 ? 0 : coef === 1 ? other : coef === -1 ? '-' + other : coef + other} = ${rhs}</b></p>`;
+            if (type === 'unique') out += `<p>4. Diperoleh ${other} = ${formatNum(other === 'x' ? x : y)}. Substitusikan ke (1).</p><p><b>Solusi: x = ${formatNum(x)}, y = ${formatNum(y)}</b></p>`;
+            else out += `<p><b>${type === 'parallel' ? 'Pernyataan salah: tidak ada solusi.' : '0 = 0: solusi tak hingga.'}</b></p>`;
+            box.innerHTML = out;
+        }
+
+        // Event Listener Mouse & Touch untuk Menggeser (Pan) Kanvas
+        if (canvas) {
+            canvas.addEventListener('mousedown', (e) => {
+                state.isDragging = true;
+                state.dragStartX = e.clientX - state.offsetX;
+                state.dragStartY = e.clientY - state.offsetY;
+            });
+
+            window.addEventListener('mousemove', (e) => {
+                if (!state.isDragging) return;
+                state.offsetX = e.clientX - state.dragStartX;
+                state.offsetY = e.clientY - state.dragStartY;
+                updateAll();
+            });
+
+            window.addEventListener('mouseup', () => {
+                state.isDragging = false;
+            });
+
+            // Dukungan Sentuhan Layar (Mobile Touch Pan)
+            canvas.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 1) {
+                    state.isDragging = true;
+                    state.dragStartX = e.touches[0].clientX - state.offsetX;
+                    state.dragStartY = e.touches[0].clientY - state.offsetY;
+                }
+            }, { passive: true });
+
+            canvas.addEventListener('touchmove', (e) => {
+                if (!state.isDragging || e.touches.length !== 1) return;
+                state.offsetX = e.touches[0].clientX - state.dragStartX;
+                state.offsetY = e.touches[0].clientY - state.dragStartY;
+                updateAll();
+            }, { passive: true });
+
+            canvas.addEventListener('touchend', () => {
+                state.isDragging = false;
+            });
+        }
+
+        // Inisialisasi saat halaman dimuat dan diubah ukurannya
+        window.addEventListener('resize', resizeCanvas);
+        window.addEventListener('load', () => {
+            setEliminationTarget('x');
+            resizeCanvas();
+            gameState.current = generateGameQuestion();
+            renderGameRound();
+        });
+    </script>
+</body>
+</html>
